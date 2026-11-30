@@ -8,11 +8,13 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
 import java.util.UUID;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -29,6 +31,9 @@ class ShipmentStatusChangeIT {
 
     @Autowired
     MockMvc mvc;
+
+    @Autowired
+    JdbcTemplate jdbc;
 
     private String createShipment() throws Exception {
         String json = mvc.perform(post("/api/shipments").contentType(MediaType.APPLICATION_JSON)
@@ -63,6 +68,18 @@ class ShipmentStatusChangeIT {
         mvc.perform(get("/api/shipments/" + id))
                 .andExpect(jsonPath("$.status").value("PICKED_UP"))
                 .andExpect(jsonPath("$.lastSequence").value(1));
+    }
+
+    @Test
+    void hubCodeFromTheRequestIsRecordedInTheHistory() throws Exception {
+        String id = createShipment();
+
+        changeStatus(id, statusBody("PICKED_UP", "HUB-007")).andExpect(status().isOk());
+
+        String hub = jdbc.queryForObject(
+                "SELECT hub_code FROM shipment_status_history WHERE shipment_id = ?::uuid AND sequence_no = 1",
+                String.class, id);
+        assertThat(hub).isEqualTo("HUB-007");
     }
 
     @Test

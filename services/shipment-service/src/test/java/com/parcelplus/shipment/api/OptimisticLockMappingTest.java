@@ -34,7 +34,7 @@ class OptimisticLockMappingTest {
 
     @Test
     void optimisticLockFailureReturns409Problem() throws Exception {
-        when(service.changeStatus(any(), any()))
+        when(service.changeStatus(any(), any(), any()))
                 .thenThrow(new ObjectOptimisticLockingFailureException(Object.class, "id"));
 
         mvc.perform(post("/api/shipments/" + UUID.randomUUID() + "/status-changes")

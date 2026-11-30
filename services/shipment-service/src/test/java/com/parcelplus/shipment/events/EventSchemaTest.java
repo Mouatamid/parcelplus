@@ -1,11 +1,7 @@
 package com.parcelplus.shipment.events;
 
 import com.networknt.schema.Error;
-import com.networknt.schema.InputFormat;
 import com.networknt.schema.Schema;
-import com.networknt.schema.SchemaRegistry;
-import com.networknt.schema.SchemaRegistryConfig;
-import com.networknt.schema.SpecificationVersion;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -16,7 +12,6 @@ import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -38,12 +33,6 @@ class EventSchemaTest {
     private static final Path EXAMPLES = CONTRACTS.resolve("examples");
     private static final ObjectMapper MAPPER = JsonMapper.builder().build();
 
-    // JSON Schema treats "format" as a hint unless assertions are switched on. We want uuid and date-time enforced.
-    private static final SchemaRegistry REGISTRY = SchemaRegistry.withDefaultDialect(
-            SpecificationVersion.DRAFT_2020_12,
-            builder -> builder.schemaRegistryConfig(
-                    SchemaRegistryConfig.builder().formatAssertionsEnabled(true).build()));
-
     static Stream<String> exampleFiles() throws IOException {
         try (Stream<Path> files = Files.list(EXAMPLES)) {
             return files.map(p -> p.getFileName().toString())
@@ -54,12 +43,7 @@ class EventSchemaTest {
     }
 
     private static Schema schemaFor(String exampleFile) throws IOException {
-        String schemaFile = exampleFile.replaceFirst("\\.json$", ".schema.json");
-        Path path = CONTRACTS.resolve("events").resolve(schemaFile);
-        assertThat(path).as("schema for example %s", exampleFile).exists();
-        try (InputStream in = Files.newInputStream(path)) {
-            return REGISTRY.getSchema(in, InputFormat.JSON);
-        }
+        return ContractSchemas.load(exampleFile.replaceFirst("\\.json$", ".schema.json"));
     }
 
     private static ObjectNode example(String exampleFile) throws IOException {

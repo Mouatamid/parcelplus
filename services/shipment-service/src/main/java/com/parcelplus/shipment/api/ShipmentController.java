@@ -65,7 +65,7 @@ public class ShipmentController {
             content = @Content(mediaType = PROBLEM_JSON, schema = @Schema(implementation = ProblemDetail.class)))
     public ShipmentResponse changeStatus(@PathVariable UUID id,
                                          @Valid @RequestBody ChangeStatusRequest request) {
-        return ShipmentResponse.from(service.changeStatus(id, request.status()));
+        return ShipmentResponse.from(service.changeStatus(id, request.status(), request.hubCode()));
     }
 
     @GetMapping("/{id}")
