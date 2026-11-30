@@ -1,0 +1,14 @@
+{
+  "eventId": "6f1c2a52-8d0e-4b8a-9a43-3d2f6c1e7b10",
+  "eventType": "ShipmentCreated",
+  "schemaVersion": 1,
+  "occurredAt": "2026-11-30T09:15:00.123456Z",
+  "shipmentId": "b3a1f0de-52c4-4e07-8a9b-0f6d7c2e4a11",
+  "sequence": 0,
+  "payload": {
+    "trackingCode": "PP3F9A01C7BE",
+    "originHub": "HUB-001",
+    "destinationHub": "HUB-002",
+    "serviceLevel": "EXPRESS"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:parcelplus:event:shipment-created:v1",
+  "title": "ShipmentCreated v1",
+  "description": "Published to shipment.events.v1 (key = shipmentId) when a shipment is created. Always sequence 0.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["eventId", "eventType", "schemaVersion", "occurredAt", "shipmentId", "sequence", "payload"],
+  "properties": {
+    "eventId": { "type": "string", "format": "uuid" },
+    "eventType": { "const": "ShipmentCreated" },
+    "schemaVersion": { "const": 1 },
+    "occurredAt": { "type": "string", "format": "date-time" },
+    "shipmentId": { "type": "string", "format": "uuid" },
+    "sequence": { "const": 0 },
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["trackingCode", "originHub", "destinationHub", "serviceLevel"],
+      "properties": {
+        "trackingCode": { "type": "string", "pattern": "^PP[0-9A-F]{10}$" },
+        "originHub": { "type": "string", "pattern": "^HUB-\\d{3}$" },
+        "destinationHub": { "type": "string", "pattern": "^HUB-\\d{3}$" },
+        "serviceLevel": { "enum": ["STANDARD", "EXPRESS"] }
+      }
+    }
+  }
+}

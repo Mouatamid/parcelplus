@@ -1,0 +1,12 @@
+{
+  "eventId": "0c9e8b7a-4d31-4f6e-a2b5-7e1d9c3f5a22",
+  "eventType": "ShipmentStatusChanged",
+  "schemaVersion": 1,
+  "occurredAt": "2026-11-30T10:42:30.654321Z",
+  "shipmentId": "b3a1f0de-52c4-4e07-8a9b-0f6d7c2e4a11",
+  "sequence": 1,
+  "payload": {
+    "status": "PICKED_UP",
+    "hubCode": "HUB-001"
+  }
+}

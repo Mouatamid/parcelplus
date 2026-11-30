@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:parcelplus:event:shipment-status-changed:v1",
+  "title": "ShipmentStatusChanged v1",
+  "description": "Published to shipment.events.v1 (key = shipmentId) on every status change. sequence is 1 or more, per shipment.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["eventId", "eventType", "schemaVersion", "occurredAt", "shipmentId", "sequence", "payload"],
+  "properties": {
+    "eventId": { "type": "string", "format": "uuid" },
+    "eventType": { "const": "ShipmentStatusChanged" },
+    "schemaVersion": { "const": 1 },
+    "occurredAt": { "type": "string", "format": "date-time" },
+    "shipmentId": { "type": "string", "format": "uuid" },
+    "sequence": { "type": "integer", "minimum": 1 },
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "hubCode"],
+      "properties": {
+        "status": { "enum": ["CREATED", "PICKED_UP", "IN_TRANSIT", "OUT_FOR_DELIVERY", "DELIVERED", "EXCEPTION"] },
+        "hubCode": { "type": "string", "pattern": "^HUB-\\d{3}$" }
+      }
+    }
+  }
+}
