@@ -1,7 +1,10 @@
 package com.parcelplus.shipment.events;
 
 import com.networknt.schema.Error;
+import com.networknt.schema.InputFormat;
 import com.networknt.schema.Schema;
+import com.networknt.schema.SchemaRegistry;
+import com.networknt.schema.SpecificationVersion;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -12,6 +15,7 @@ import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -54,6 +58,26 @@ class EventSchemaTest {
     void thereIsOneExamplePerEventType() throws IOException {
         assertThat(exampleFiles()).containsExactly(
                 "shipment-created.v1.json", "shipment-status-changed.v1.json");
+    }
+
+    // Why ContractSchemas switches format assertions on: in JSON Schema 2020-12 "format" is only an annotation
+    // by default, so a validator with default settings accepts any string as a uuid or a date-time.
+    @Test
+    void formatsAreOnlyEnforcedWhenAssertionsAreEnabledExplicitly() throws IOException {
+        ObjectNode badFormats = example("shipment-created.v1.json").deepCopy();
+        badFormats.put("eventId", "abc");
+        badFormats.put("occurredAt", "yesterday");
+
+        Schema defaultSettings;
+        try (InputStream in = Files.newInputStream(CONTRACTS.resolve("events/shipment-created.v1.schema.json"))) {
+            defaultSettings = SchemaRegistry.withDefaultDialect(SpecificationVersion.DRAFT_2020_12)
+                    .getSchema(in, InputFormat.JSON);
+        }
+
+        assertThat(defaultSettings.validate((JsonNode) badFormats))
+                .as("default settings silently accept bad formats").isEmpty();
+        assertThat(ContractSchemas.load("shipment-created.v1.schema.json").validate((JsonNode) badFormats))
+                .as("with format assertions enabled").hasSize(2);
     }
 
     @ParameterizedTest
