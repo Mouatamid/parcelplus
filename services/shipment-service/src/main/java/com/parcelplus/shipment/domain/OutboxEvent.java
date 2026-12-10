@@ -53,6 +53,11 @@ public class OutboxEvent implements Persistable<UUID> {
         return e;
     }
 
+    // Called by the publisher after the broker acknowledged the record. Hibernate writes the UPDATE at commit.
+    public void markPublished(Instant now) {
+        this.publishedAt = now;
+    }
+
     @Override
     public boolean isNew() {
         return newEntity;
