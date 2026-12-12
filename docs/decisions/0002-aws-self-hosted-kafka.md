@@ -1,5 +1,5 @@
 # 0002. AWS with ECS Fargate and self-hosted single-broker Kafka instead of MSK
-Date: 2026-11-19. Status: accepted
+Date: 2026-11-19. Status: proposed
 
 ## Context
 - The system must run in a public cloud for the portfolio, by 3 Jan, paid from a personal budget.

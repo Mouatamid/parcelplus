@@ -1,4 +1,4 @@
-# ParcelPulse (working name): architecture, decisions and plan
+# ParcelPlus (working name): architecture, decisions and plan
  
 As of 2026-11-18. Invented parcel-delivery domain. No airline, cargo, airport or baggage vocabulary anywhere (client overlap). Hubs are `HUB-001` style codes.
  
